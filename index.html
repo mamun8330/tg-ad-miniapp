@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Ad Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: #38bdf8;
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .plan {
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background-color: #0f172a;
+    }
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .plan-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background-color: #0ea5e9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>অ্যাকাউন্ট ড্যাশবোর্ড</h3>
+    <div class="stat"><span>ব্যবহারকারী:</span><strong id="user-name">লোড হচ্ছে...</strong></div>
+    <div class="stat"><span>বর্তমান প্ল্যান:</span><strong id="current-plan">অ্যাক্টিভ নয়</strong></div>
+    <div class="stat"><span>ব্যালেন্স:</span><strong id="balance">৳0</strong></div>
+    <div class="stat"><span>আজকের অ্যাড:</span><strong id="ad-count">0 / 0</strong></div>
+    <button class="secondary" onclick="testWatchAd()">অ্যাড দেখুন (টেস্ট)</button>
+  </div>
+
+  <div class="card">
+    <h3>অ্যাকাউন্ট অ্যাক্টিভেশন প্ল্যান</h3>
+
+    <div class="plan">
+      <div class="plan-top"><span>প্ল্যান ১</span><span>৳100</span></div>
+      <div class="plan-desc">ডেইলি লিমিট: ৫টি অ্যাড | প্রতি অ্যাড: ৳1 (দৈনিক ৳5)</div>
+      <button onclick="selectPlan('প্ল্যান ১ (১০০ টাকা)', 5, 1)">প্ল্যান ১ সিলেক্ট করুন</button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-top"><span>প্ল্যান ২</span><span>৳300</span></div>
+      <div class="plan-desc">ডেইলি লিমিট: ১৬টি অ্যাড | প্রতি অ্যাড: ৳1 (দৈনিক ৳16)</div>
+      <button onclick="selectPlan('প্ল্যান ২ (৩০০ টাকা)', 16, 1)">প্ল্যান ২ সিলেক্ট করুন</button>
+    </div>
+
+    <div class="plan">
+      <div class="plan-top"><span>প্ল্যান ৩</span><span>৳1000</span></div>
+      <div class="plan-desc">ডেইলি লিমিট: ৫৫টি অ্যাড | প্রতি অ্যাড: ৳1 (দৈনিক ৳55)</div>
+      <button onclick="selectPlan('প্ল্যান ৩ (১০০০ টাকা)', 55, 1)">প্ল্যান ৩ সিলেক্ট করুন</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.expand();
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    document.getElementById("user-name").innerText = tgUser
+      ? `${tgUser.first_name}${tgUser.last_name ? " " + tgUser.last_name : ""}`
+      : "টেস্ট ইউজার";
+
+    let state = {
+      planName: "অ্যাক্টিভ নয়",
+      balance: 0,
+      watched: 0,
+      limit: 0
+    };
+
+    function render() {
+      document.getElementById("current-plan").innerText = state.planName;
+      document.getElementById("balance").innerText = `৳${state.balance}`;
+      document.getElementById("ad-count").innerText = `${state.watched} / ${state.limit}`;
+    }
+
+    function selectPlan(name, limit, reward) {
+      state.planName = name;
+      state.limit = limit;
+      state.watched = 0;
+      state.reward = reward;
+      render();
+      alert(`${name} সিলেক্ট হয়েছে (এটি এখন লোকাল/টেস্ট মোডে আছে)।`);
+    }
+
+    function testWatchAd() {
+      if (state.limit === 0) {
+        alert("আগে একটি প্ল্যান সিলেক্ট করুন।");
+        return;
+      }
+      if (state.watched >= state.limit) {
+        alert("আজকের অ্যাড লিমিট শেষ হয়ে গেছে!");
+        return;
+      }
+      state.watched += 1;
+      state.balance += state.reward || 1;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
